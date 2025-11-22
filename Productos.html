@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de QR - Productos</title>
+    <!-- Librería ligera para generar QRs sin necesidad de APIs externas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            text-align: center;
+            background-color: #f0f0f0;
+        }
+
+        h1 {
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            color: #333;
+        }
+
+        /* Contenedor de tarjetas */
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        /* Tarjeta individual del producto */
+        .card {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 15px;
+            width: 180px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .product-name {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 10px;
+            height: 35px; /* Altura fija para alineación */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-holder {
+            margin: 10px 0;
+        }
+
+        .product-price {
+            color: #28a745;
+            font-weight: bold;
+            font-size: 18px;
+            margin-top: 5px;
+        }
+
+        .product-id {
+            color: #999;
+            font-size: 10px;
+            margin-top: 5px;
+        }
+
+        /* Estilos para impresión (limpieza automática al imprimir desde el navegador) */
+        @media print {
+            body {
+                background: white;
+            }
+            .card {
+                border: 1px solid #000;
+                box-shadow: none;
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Productos</h1>
+    
+    <div id="products-container" class="container">
+        <!-- Aquí se generarán los productos con JS -->
+    </div>
+
+    <script>
+        // Lista de 30 Productos
+        const inventoryData = {
+          "inventory": {
+            "PROD_001": { "name": "Coca-Cola 600ml", "price": 18.50 },
+            "PROD_002": { "name": "Sabritas Original", "price": 15.00 },
+            "PROD_003": { "name": "Gansito Marinela", "price": 12.00 },
+            "PROD_004": { "name": "Galletas Emperador", "price": 16.00 },
+            "PROD_005": { "name": "Agua Ciel 1L", "price": 10.00 },
+            "PROD_006": { "name": "Cheetos Torciditos", "price": 14.00 },
+            "PROD_007": { "name": "Jugo Del Valle", "price": 13.50 },
+            "PROD_008": { "name": "Chokis Clasicas", "price": 17.00 },
+            "PROD_009": { "name": "Doritos Nacho", "price": 15.50 },
+            "PROD_010": { "name": "Leche Santa Clara", "price": 22.00 },
+            "PROD_011": { "name": "Pepsi 600ml", "price": 17.00 },
+            "PROD_012": { "name": "Fritos Sal y Limon", "price": 14.50 },
+            "PROD_013": { "name": "Pingüinos Marinela", "price": 18.00 },
+            "PROD_014": { "name": "Triki Trakes", "price": 13.00 },
+            "PROD_015": { "name": "Electrolit Uva", "price": 28.00 },
+            "PROD_016": { "name": "Ruffles Queso", "price": 16.00 },
+            "PROD_017": { "name": "Boing de Mango", "price": 11.00 },
+            "PROD_018": { "name": "Barritas Fresa", "price": 12.50 },
+            "PROD_019": { "name": "Tostitos Salsa Verde", "price": 15.50 },
+            "PROD_020": { "name": "Yogurt Yoplait", "price": 9.50 },
+            "PROD_021": { "name": "Maruchan Pollo", "price": 13.00 },
+            "PROD_022": { "name": "Halls Mentol", "price": 8.00 },
+            "PROD_023": { "name": "Chicles Clorets", "price": 5.00 },
+            "PROD_024": { "name": "Bubulubu", "price": 7.00 },
+            "PROD_025": { "name": "Paleta Payaso", "price": 14.00 },
+            "PROD_026": { "name": "Nito Bimbo", "price": 11.50 },
+            "PROD_027": { "name": "Agua Mineral Peñafiel", "price": 19.00 },
+            "PROD_028": { "name": "Takis Fuego", "price": 16.00 },
+            "PROD_029": { "name": "Galletas Marias", "price": 12.00 },
+            "PROD_030": { "name": "Cafe Andatti Soluble", "price": 25.00 }
+          }
+        };
+
+        // Renderizar los productos
+        const container = document.getElementById('products-container');
+        const products = inventoryData.inventory;
+
+        // Convertir el objeto a un array de pares [clave, valor] y ordenarlo alfabéticamente por la clave (ID)
+        const sortedProducts = Object.entries(products).sort((a, b) => {
+            return a[0].localeCompare(b[0]);
+        });
+
+        // Iterar sobre el array ya ordenado
+        for (const [id, data] of sortedProducts) {
+            // Crear elementos HTML
+            const card = document.createElement('div');
+            card.className = 'card';
+
+            const title = document.createElement('div');
+            title.className = 'product-name';
+            title.innerText = data.name;
+
+            const qrContainer = document.createElement('div');
+            qrContainer.className = 'qr-holder';
+            
+            // Generar QR
+            // IMPORTANTE: El QR solo contiene el ID (ej: PROD_001) que es lo que lee la app
+            new QRCode(qrContainer, {
+                text: id, 
+                width: 100,
+                height: 100,
+                colorDark : "#000000",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.H
+            });
+
+            const price = document.createElement('div');
+            price.className = 'product-price';
+            price.innerText = `$${data.price.toFixed(2)}`;
+
+            const idLabel = document.createElement('div');
+            idLabel.className = 'product-id';
+            idLabel.innerText = id;
+
+            // Ensamblar tarjeta
+            card.appendChild(title);
+            card.appendChild(qrContainer);
+            card.appendChild(price);
+            card.appendChild(idLabel);
+
+            container.appendChild(card);
+        }
+    </script>
+</body>
+</html>
