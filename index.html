@@ -1,180 +1,325 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Catálogo de QR - Productos</title>
-    <!-- Librería ligera para generar QRs sin necesidad de APIs externas -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            padding: 20px;
-            text-align: center;
-            background-color: #f0f0f0;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora Fiscal Mensual</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --accent: #0057b8;
+      --danger: #c62828;
+      --text: #1f2933;
+    }
 
-        h1 {
-            margin-bottom: 30px;
-            text-transform: uppercase;
-            color: #333;
-        }
+    * { box-sizing: border-box; }
 
-        /* Contenedor de tarjetas */
-        .container {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 20px;
-        }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
 
-        /* Tarjeta individual del producto */
-        .card {
-            background: white;
-            border: 1px solid #ddd;
-            padding: 15px;
-            width: 180px;
-            border-radius: 8px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
 
-        .product-name {
-            font-weight: bold;
-            font-size: 14px;
-            margin-bottom: 10px;
-            height: 35px; /* Altura fija para alineación */
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
+      padding: 20px;
+    }
 
-        .qr-holder {
-            margin: 10px 0;
-        }
+    h1 {
+      margin-top: 0;
+      color: var(--accent);
+      font-size: 1.6rem;
+    }
 
-        .product-price {
-            color: #28a745;
-            font-weight: bold;
-            font-size: 18px;
-            margin-top: 5px;
-        }
+    label { font-weight: bold; }
 
-        .product-id {
-            color: #999;
-            font-size: 10px;
-            margin-top: 5px;
-        }
+    input[type="text"], select {
+      width: 100%;
+      margin-top: 8px;
+      margin-bottom: 16px;
+      padding: 10px;
+      border: 1px solid #c4ccd4;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
 
-        /* Estilos para impresión (limpieza automática al imprimir desde el navegador) */
-        @media print {
-            body {
-                background: white;
-            }
-            .card {
-                border: 1px solid #000;
-                box-shadow: none;
-                break-inside: avoid;
-            }
-        }
-    </style>
+    .radio-group {
+      display: flex;
+      gap: 18px;
+      margin: 8px 0 16px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover { filter: brightness(1.05); }
+
+    .warning {
+      color: var(--danger);
+      margin: 8px 0;
+      min-height: 1.2rem;
+    }
+
+    #resultado {
+      margin-top: 12px;
+      line-height: 1.6;
+      font-size: 0.96rem;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 860px;
+      border: 1px solid #d9e1e8;
+      border-radius: 6px;
+      background: #fff;
+    }
+  </style>
 </head>
 <body>
+  <main class="container">
+    <section class="card">
+      <h1>Calculadora Fiscal Mensual (ISR, IVA y Retenciones)</h1>
+      <form id="fiscalForm" novalidate>
+        <label for="montoBruto">Monto bruto mensual (MXN)</label>
+        <input id="montoBruto" name="montoBruto" type="text" inputmode="decimal" placeholder="Ejemplo: 25000.00" autocomplete="off">
 
-    <h1>Productos</h1>
-    
-    <div id="products-container" class="container">
-        <!-- Aquí se generarán los productos con JS -->
-    </div>
+        <label>Régimen fiscal</label>
+        <div class="radio-group">
+          <label>
+            <input type="radio" name="regimen" value="sueldos"> Sueldos y Salarios
+          </label>
+          <label>
+            <input type="radio" name="regimen" value="honorarios"> Honorarios Profesionales
+          </label>
+        </div>
 
-    <script>
-        // Lista de 30 Productos
-        const inventoryData = {
-          "inventory": {
-            "PROD_001": { "name": "Coca-Cola 600ml", "price": 18.50 },
-            "PROD_002": { "name": "Sabritas Original", "price": 15.00 },
-            "PROD_003": { "name": "Gansito Marinela", "price": 12.00 },
-            "PROD_004": { "name": "Galletas Emperador", "price": 16.00 },
-            "PROD_005": { "name": "Agua Ciel 1L", "price": 10.00 },
-            "PROD_006": { "name": "Cheetos Torciditos", "price": 14.00 },
-            "PROD_007": { "name": "Jugo Del Valle", "price": 13.50 },
-            "PROD_008": { "name": "Chokis Clasicas", "price": 17.00 },
-            "PROD_009": { "name": "Doritos Nacho", "price": 15.50 },
-            "PROD_010": { "name": "Leche Santa Clara", "price": 22.00 },
-            "PROD_011": { "name": "Pepsi 600ml", "price": 17.00 },
-            "PROD_012": { "name": "Fritos Sal y Limon", "price": 14.50 },
-            "PROD_013": { "name": "Pingüinos Marinela", "price": 18.00 },
-            "PROD_014": { "name": "Triki Trakes", "price": 13.00 },
-            "PROD_015": { "name": "Electrolit Uva", "price": 28.00 },
-            "PROD_016": { "name": "Ruffles Queso", "price": 16.00 },
-            "PROD_017": { "name": "Boing de Mango", "price": 11.00 },
-            "PROD_018": { "name": "Barritas Fresa", "price": 12.50 },
-            "PROD_019": { "name": "Tostitos Salsa Verde", "price": 15.50 },
-            "PROD_020": { "name": "Yogurt Yoplait", "price": 9.50 },
-            "PROD_021": { "name": "Maruchan Pollo", "price": 13.00 },
-            "PROD_022": { "name": "Halls Mentol", "price": 8.00 },
-            "PROD_023": { "name": "Chicles Clorets", "price": 5.00 },
-            "PROD_024": { "name": "Bubulubu", "price": 7.00 },
-            "PROD_025": { "name": "Paleta Payaso", "price": 14.00 },
-            "PROD_026": { "name": "Nito Bimbo", "price": 11.50 },
-            "PROD_027": { "name": "Agua Mineral Peñafiel", "price": 19.00 },
-            "PROD_028": { "name": "Takis Fuego", "price": 16.00 },
-            "PROD_029": { "name": "Galletas Marias", "price": 12.00 },
-            "PROD_030": { "name": "Cafe Andatti Soluble", "price": 25.00 }
-          }
-        };
+        <button type="submit">Calcular</button>
+        <p id="warning" class="warning"></p>
+      </form>
 
-        // Renderizar los productos
-        const container = document.getElementById('products-container');
-        const products = inventoryData.inventory;
+      <div id="resultado"></div>
+    </section>
 
-        // Convertir el objeto a un array de pares [clave, valor] y ordenarlo alfabéticamente por la clave (ID)
-        const sortedProducts = Object.entries(products).sort((a, b) => {
-            return a[0].localeCompare(b[0]);
+    <section class="card">
+      <h2>Visualización comparativa</h2>
+      <canvas id="fiscalChart" width="860" height="420"></canvas>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('fiscalForm');
+    const montoInput = document.getElementById('montoBruto');
+    const warningEl = document.getElementById('warning');
+    const resultEl = document.getElementById('resultado');
+    const canvas = document.getElementById('fiscalChart');
+    const ctx = canvas.getContext('2d');
+
+    let chartBars = [];
+    let taxBreakdown = { iva: 0, isr: 0 };
+
+    const money = (value) => new Intl.NumberFormat('es-MX', {
+      style: 'currency',
+      currency: 'MXN',
+      minimumFractionDigits: 2
+    }).format(value);
+
+    const sanitizeInput = (value) => {
+      let clean = value.replace(/[^\d.]/g, '');
+      const firstDot = clean.indexOf('.');
+      if (firstDot !== -1) {
+        clean = clean.slice(0, firstDot + 1) + clean.slice(firstDot + 1).replace(/\./g, '');
+      }
+      return clean;
+    };
+
+    montoInput.addEventListener('input', (event) => {
+      const clean = sanitizeInput(event.target.value);
+      event.target.value = clean;
+    });
+
+    const validateForm = () => {
+      const monto = montoInput.value.trim();
+      const regimen = document.querySelector('input[name="regimen"]:checked');
+
+      if (!monto) {
+        warningEl.textContent = 'Debes capturar un monto bruto mensual.';
+        return false;
+      }
+
+      const montoNum = Number(monto);
+      if (Number.isNaN(montoNum) || montoNum < 0) {
+        warningEl.textContent = 'El monto debe ser numérico y no negativo.';
+        return false;
+      }
+
+      if (!regimen) {
+        warningEl.textContent = 'Debes seleccionar un régimen fiscal.';
+        return false;
+      }
+
+      warningEl.textContent = '';
+      return true;
+    };
+
+    const drawChart = (bruto, impuestos, neto) => {
+      const values = [bruto, impuestos, neto];
+      const labels = ['Ingreso Bruto', 'Total Impuestos/Retenciones', 'Ingreso Neto'];
+      const colors = ['#1976d2', '#ef6c00', '#2e7d32'];
+      const maxValue = Math.max(...values, 1);
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#0f1720';
+      ctx.font = 'bold 16px Arial';
+      ctx.fillText('Comparativo Fiscal', 20, 30);
+
+      const baseY = 340;
+      const barWidth = 140;
+      const gap = 90;
+      const startX = 80;
+
+      chartBars = [];
+
+      for (let i = 0; i < values.length; i += 1) {
+        const height = (values[i] / maxValue) * 240;
+        const x = startX + i * (barWidth + gap);
+        const y = baseY - height;
+
+        ctx.fillStyle = colors[i];
+        ctx.fillRect(x, y, barWidth, height);
+
+        ctx.fillStyle = '#111';
+        ctx.font = '12px Arial';
+        ctx.fillText(labels[i], x, baseY + 18);
+        ctx.fillText(money(values[i]), x, baseY + 34);
+
+        chartBars.push({ x, y, width: barWidth, height, key: labels[i] });
+      }
+
+      ctx.fillStyle = '#111';
+      ctx.font = 'bold 13px Arial';
+      ctx.fillText('Leyenda:', 640, 70);
+      for (let i = 0; i < labels.length; i += 1) {
+        ctx.fillStyle = colors[i];
+        ctx.fillRect(640, 86 + i * 24, 16, 16);
+        ctx.fillStyle = '#111';
+        ctx.font = '12px Arial';
+        ctx.fillText(labels[i], 662, 99 + i * 24);
+      }
+    };
+
+    const drawTooltip = (x, y) => {
+      const width = 230;
+      const height = 72;
+      const tx = Math.min(x + 14, canvas.width - width - 8);
+      const ty = Math.max(y - height - 10, 42);
+
+      ctx.fillStyle = 'rgba(15, 23, 32, 0.9)';
+      ctx.fillRect(tx, ty, width, height);
+      ctx.strokeStyle = '#fff';
+      ctx.strokeRect(tx, ty, width, height);
+
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 12px Arial';
+      ctx.fillText('Desglose de impuestos', tx + 10, ty + 18);
+      ctx.font = '12px Arial';
+      ctx.fillText(`IVA: ${money(taxBreakdown.iva)}`, tx + 10, ty + 38);
+      ctx.fillText(`ISR: ${money(taxBreakdown.isr)}`, tx + 10, ty + 56);
+    };
+
+    canvas.addEventListener('mousemove', (event) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = (event.clientX - rect.left) * (canvas.width / rect.width);
+      const my = (event.clientY - rect.top) * (canvas.height / rect.height);
+
+      if (!chartBars.length) return;
+
+      const currentBars = [...chartBars];
+      const bruto = Number(resultEl.dataset.bruto || 0);
+      const impuestos = Number(resultEl.dataset.impuestos || 0);
+      const neto = Number(resultEl.dataset.neto || 0);
+      drawChart(bruto, impuestos, neto);
+
+      const taxesBar = currentBars.find((bar) => bar.key === 'Total Impuestos/Retenciones');
+      const intersectsTaxes = taxesBar
+        && mx >= taxesBar.x
+        && mx <= taxesBar.x + taxesBar.width
+        && my >= taxesBar.y
+        && my <= taxesBar.y + taxesBar.height;
+
+      if (intersectsTaxes) {
+        drawTooltip(mx, my);
+      }
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      if (!validateForm()) {
+        return;
+      }
+
+      const formData = new FormData(form);
+      try {
+        const response = await fetch('calcular.php', {
+          method: 'POST',
+          body: formData
         });
 
-        // Iterar sobre el array ya ordenado
-        for (const [id, data] of sortedProducts) {
-            // Crear elementos HTML
-            const card = document.createElement('div');
-            card.className = 'card';
+        const data = await response.json();
 
-            const title = document.createElement('div');
-            title.className = 'product-name';
-            title.innerText = data.name;
-
-            const qrContainer = document.createElement('div');
-            qrContainer.className = 'qr-holder';
-            
-            // Generar QR
-            // IMPORTANTE: El QR solo contiene el ID (ej: PROD_001) que es lo que lee la app
-            new QRCode(qrContainer, {
-                text: id, 
-                width: 100,
-                height: 100,
-                colorDark : "#000000",
-                colorLight : "#ffffff",
-                correctLevel : QRCode.CorrectLevel.H
-            });
-
-            const price = document.createElement('div');
-            price.className = 'product-price';
-            price.innerText = `$${data.price.toFixed(2)}`;
-
-            const idLabel = document.createElement('div');
-            idLabel.className = 'product-id';
-            idLabel.innerText = id;
-
-            // Ensamblar tarjeta
-            card.appendChild(title);
-            card.appendChild(qrContainer);
-            card.appendChild(price);
-            card.appendChild(idLabel);
-
-            container.appendChild(card);
+        if (!response.ok || data.error) {
+          warningEl.textContent = data.error || 'Error al calcular impuestos.';
+          return;
         }
-    </script>
+
+        const totalImpuestos = data.iva_trasladado + data.retencion_isr + data.retencion_iva + data.isr_cargo;
+
+        taxBreakdown = {
+          iva: data.iva_trasladado - data.retencion_iva,
+          isr: data.retencion_isr + data.isr_cargo
+        };
+
+        resultEl.innerHTML = `
+          <strong>Resultados:</strong><br>
+          Monto bruto: ${money(data.monto_bruto)}<br>
+          IVA trasladado: ${money(data.iva_trasladado)}<br>
+          Retención ISR: ${money(data.retencion_isr)}<br>
+          Retención IVA: ${money(data.retencion_iva)}<br>
+          ISR a cargo: ${money(data.isr_cargo)}<br>
+          <strong>Ingreso neto: ${money(data.ingreso_neto)}</strong>
+        `;
+
+        resultEl.dataset.bruto = String(data.monto_bruto);
+        resultEl.dataset.impuestos = String(totalImpuestos);
+        resultEl.dataset.neto = String(data.ingreso_neto);
+
+        drawChart(data.monto_bruto, totalImpuestos, data.ingreso_neto);
+      } catch (error) {
+        warningEl.textContent = 'No fue posible conectar con el servidor.';
+      }
+    });
+
+    drawChart(0, 0, 0);
+  </script>
 </body>
 </html>
