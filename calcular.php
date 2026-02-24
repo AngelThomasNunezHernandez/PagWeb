@@ -27,6 +27,12 @@ if ($montoSanitized === '' || !is_numeric($montoSanitized)) {
     exit;
 }
 
+if (!preg_match('/^\d+(\.\d{1,6})?$/', $montoSanitized)) {
+    http_response_code(422);
+    echo json_encode(['error' => 'Solo se permiten hasta 6 decimales en el monto']);
+    exit;
+}
+
 $montoBruto = (float)$montoSanitized;
 if ($montoBruto < 0) {
     http_response_code(422);

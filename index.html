@@ -277,7 +277,11 @@
     const sanitizeInput = (value) => {
       let clean = value.replace(/[^\d.]/g, '');
       const dot = clean.indexOf('.');
-      if (dot !== -1) clean = clean.slice(0, dot + 1) + clean.slice(dot + 1).replace(/\./g, '');
+      if (dot !== -1) {
+        clean = clean.slice(0, dot + 1) + clean.slice(dot + 1).replace(/\./g, '');
+        const [intPart, decPart = ''] = clean.split('.');
+        clean = `${intPart}.${decPart.slice(0, 6)}`;
+      }
       return clean;
     };
 
@@ -311,6 +315,7 @@
       if (!monto) return 'Debes capturar el monto bruto mensual.';
       const montoNum = Number(monto);
       if (Number.isNaN(montoNum) || montoNum < 0) return 'El monto debe ser numérico y no negativo.';
+      if (!/^\d+(\.\d{1,6})?$/.test(monto)) return 'Solo se permiten hasta 6 decimales según SAT.';
       if (!regimen) return 'Selecciona un régimen fiscal.';
       return '';
     };
