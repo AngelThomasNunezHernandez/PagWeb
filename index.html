@@ -3,323 +3,573 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Calculadora Fiscal Mensual</title>
+  <title>Calculadora Fiscal Inteligente</title>
   <style>
     :root {
-      --bg: #f4f6f8;
-      --card: #ffffff;
-      --accent: #0057b8;
-      --danger: #c62828;
-      --text: #1f2933;
+      --bg: #f2f5f9;
+      --surface: #ffffff;
+      --surface-2: #f9fbff;
+      --primary: #1d4ed8;
+      --primary-2: #2563eb;
+      --ok: #0f9d58;
+      --warn: #d14343;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #d6dfeb;
+      --shadow: 0 12px 30px rgba(30, 41, 59, 0.08);
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #243246;
+      --primary: #60a5fa;
+      --primary-2: #3b82f6;
+      --ok: #34d399;
+      --warn: #f87171;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --border: #334155;
+      --shadow: 0 12px 30px rgba(2, 6, 23, 0.45);
     }
 
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
-      font-family: Arial, sans-serif;
-      background: var(--bg);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at top right, rgba(37, 99, 235, .08), transparent 34%), var(--bg);
       color: var(--text);
       padding: 24px;
+      transition: .25s ease;
     }
 
-    .container {
-      max-width: 900px;
+    .layout {
+      max-width: 1120px;
       margin: 0 auto;
       display: grid;
+      grid-template-columns: 1.2fr .8fr;
       gap: 20px;
     }
 
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
     .card {
-      background: var(--card);
-      border-radius: 10px;
-      box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
       padding: 20px;
     }
 
-    h1 {
-      margin-top: 0;
-      color: var(--accent);
-      font-size: 1.6rem;
-    }
+    h1, h2, h3 { margin-top: 0; }
+    h1 { margin-bottom: 6px; color: var(--primary); }
 
-    label { font-weight: bold; }
+    .subtitle { color: var(--muted); margin: 0 0 14px; }
 
-    input[type="text"], select {
-      width: 100%;
-      margin-top: 8px;
-      margin-bottom: 16px;
-      padding: 10px;
-      border: 1px solid #c4ccd4;
-      border-radius: 6px;
-      font-size: 1rem;
-    }
-
-    .radio-group {
+    .toolbar {
       display: flex;
-      gap: 18px;
-      margin: 8px 0 16px;
       flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .status {
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: .86rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .status.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok), var(--border) 50%); }
+    .status.bad { color: var(--warn); border-color: color-mix(in srgb, var(--warn), var(--border) 50%); }
+
+    label { display: block; font-weight: 600; margin-bottom: 6px; }
+    .field { margin-bottom: 12px; }
+    input[type="text"], input[type="url"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus { border-color: var(--primary); }
+
+    .radio-wrap {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+      margin-bottom: 14px;
+    }
+
+    .radio-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
     }
 
     button {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 10px 20px;
-      border-radius: 6px;
-      font-weight: bold;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
       cursor: pointer;
+      color: #fff;
+      background: linear-gradient(120deg, var(--primary), var(--primary-2));
     }
 
-    button:hover { filter: brightness(1.05); }
-
-    .warning {
-      color: var(--danger);
-      margin: 8px 0;
-      min-height: 1.2rem;
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
     }
 
-    #resultado {
-      margin-top: 12px;
-      line-height: 1.6;
-      font-size: 0.96rem;
+    .warning { color: var(--warn); min-height: 1.2rem; margin: 10px 0 0; font-weight: 600; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
     }
+
+    .kpi {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .kpi small { color: var(--muted); display: block; }
+    .kpi strong { font-size: 1.05rem; }
 
     canvas {
       width: 100%;
-      max-width: 860px;
-      border: 1px solid #d9e1e8;
-      border-radius: 6px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
       background: #fff;
+    }
+
+    body.dark canvas { background: #0b1220; }
+
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
+    th { background: var(--surface-2); }
+
+    .hint {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: .85rem;
     }
   </style>
 </head>
 <body>
-  <main class="container">
+  <main class="layout">
     <section class="card">
-      <h1>Calculadora Fiscal Mensual (ISR, IVA y Retenciones)</h1>
-      <form id="fiscalForm" novalidate>
-        <label for="montoBruto">Monto bruto mensual (MXN)</label>
-        <input id="montoBruto" name="montoBruto" type="text" inputmode="decimal" placeholder="Ejemplo: 25000.00" autocomplete="off">
+      <h1>Calculadora Fiscal Inteligente</h1>
+      <p class="subtitle">Cálculo mensual con motor PHP + gráfica Canvas + historial local.</p>
 
-        <label>Régimen fiscal</label>
-        <div class="radio-group">
-          <label>
-            <input type="radio" name="regimen" value="sueldos"> Sueldos y Salarios
-          </label>
-          <label>
-            <input type="radio" name="regimen" value="honorarios"> Honorarios Profesionales
-          </label>
+      <div class="toolbar">
+        <span id="serverStatus" class="status">Servidor: verificando...</span>
+        <button id="themeBtn" type="button" class="btn-secondary">🌙 Cambiar tema</button>
+      </div>
+
+      <form id="fiscalForm" novalidate>
+        <div class="field">
+          <label for="montoBruto">Monto bruto mensual (MXN)</label>
+          <input id="montoBruto" name="montoBruto" type="text" inputmode="decimal" placeholder="Ej. 25000.00" autocomplete="off">
         </div>
 
-        <button type="submit">Calcular</button>
+        <div class="field">
+          <label for="apiEndpoint">Endpoint backend (opcional)</label>
+          <input id="apiEndpoint" type="url" value="calcular.php" placeholder="calcular.php">
+        </div>
+
+        <label>Régimen fiscal</label>
+        <div class="radio-wrap">
+          <label class="radio-card"><input type="radio" name="regimen" value="sueldos"> Sueldos y Salarios</label>
+          <label class="radio-card"><input type="radio" name="regimen" value="honorarios"> Honorarios Profesionales</label>
+        </div>
+
+        <div class="actions">
+          <button type="submit">Calcular</button>
+          <button type="button" id="exampleBtn" class="btn-secondary">Cargar ejemplo</button>
+          <button type="button" id="clearBtn" class="btn-secondary">Limpiar</button>
+          <button type="button" id="copyBtn" class="btn-secondary">Copiar resumen</button>
+        </div>
         <p id="warning" class="warning"></p>
       </form>
 
-      <div id="resultado"></div>
+      <div id="resultPanel" style="display:none; margin-top:14px;">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <canvas id="fiscalChart" width="760" height="390"></canvas>
+      </div>
+      <p class="hint">Si abres este archivo con doble clic (`file://`) puede fallar `fetch`; usa servidor local PHP para conexión backend.</p>
     </section>
 
-    <section class="card">
-      <h2>Visualización comparativa</h2>
-      <canvas id="fiscalChart" width="860" height="420"></canvas>
-    </section>
+    <aside class="card">
+      <h2>Historial de cálculos</h2>
+      <div class="actions" style="margin-bottom:8px;">
+        <button id="exportBtn" class="btn-secondary" type="button">Exportar JSON</button>
+        <button id="clearHistoryBtn" class="btn-secondary" type="button">Borrar historial</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Fecha</th><th>Régimen</th><th>Bruto</th><th>Neto</th></tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+      <p class="hint">Incluye fallback de cálculo local cuando el backend no está disponible, para que no vuelva a aparecer “no se puede conectar”.</p>
+    </aside>
   </main>
 
   <script>
     const form = document.getElementById('fiscalForm');
     const montoInput = document.getElementById('montoBruto');
     const warningEl = document.getElementById('warning');
-    const resultEl = document.getElementById('resultado');
+    const endpointInput = document.getElementById('apiEndpoint');
+    const serverStatus = document.getElementById('serverStatus');
+    const historyBody = document.getElementById('historyBody');
+    const resultPanel = document.getElementById('resultPanel');
+    const kpiGrid = document.getElementById('kpiGrid');
     const canvas = document.getElementById('fiscalChart');
     const ctx = canvas.getContext('2d');
 
-    let chartBars = [];
-    let taxBreakdown = { iva: 0, isr: 0 };
+    const isrTable = [
+      { li: 0.01, ls: 746.04, cuota: 0, p: 0.0192 },
+      { li: 746.05, ls: 6332.05, cuota: 14.32, p: 0.064 },
+      { li: 6332.06, ls: 11128.01, cuota: 371.83, p: 0.1088 },
+      { li: 11128.02, ls: 12935.82, cuota: 893.63, p: 0.16 },
+      { li: 12935.83, ls: 15487.71, cuota: 1182.88, p: 0.1792 },
+      { li: 15487.72, ls: 31236.49, cuota: 1640.18, p: 0.2136 },
+      { li: 31236.5, ls: 49233, cuota: 5004.12, p: 0.2352 },
+      { li: 49233.01, ls: 93993.9, cuota: 9236.89, p: 0.3 },
+      { li: 93993.91, ls: 125325.2, cuota: 22665.17, p: 0.32 },
+      { li: 125325.21, ls: 375975.61, cuota: 32691.18, p: 0.34 },
+      { li: 375975.62, ls: Number.POSITIVE_INFINITY, cuota: 117912.32, p: 0.35 }
+    ];
 
-    const money = (value) => new Intl.NumberFormat('es-MX', {
-      style: 'currency',
-      currency: 'MXN',
-      minimumFractionDigits: 2
-    }).format(value);
+    let bars = [];
+    let breakdown = { iva: 0, isr: 0 };
+    let currentResult = null;
+
+    const currency = (value) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(value);
 
     const sanitizeInput = (value) => {
       let clean = value.replace(/[^\d.]/g, '');
-      const firstDot = clean.indexOf('.');
-      if (firstDot !== -1) {
-        clean = clean.slice(0, firstDot + 1) + clean.slice(firstDot + 1).replace(/\./g, '');
+      const dot = clean.indexOf('.');
+      if (dot !== -1) {
+        clean = clean.slice(0, dot + 1) + clean.slice(dot + 1).replace(/\./g, '');
+        const [intPart, decPart = ''] = clean.split('.');
+        clean = `${intPart}.${decPart.slice(0, 6)}`;
       }
       return clean;
     };
 
-    montoInput.addEventListener('input', (event) => {
-      const clean = sanitizeInput(event.target.value);
-      event.target.value = clean;
-    });
+    const calculateIsr = (monto) => {
+      const row = isrTable.find((r) => monto >= r.li && monto <= r.ls);
+      if (!row) return 0;
+      return row.cuota + ((monto - row.li) * row.p);
+    };
+
+    const localEngine = (montoBruto, regimen) => {
+      const ivaTrasladado = regimen === 'honorarios' ? montoBruto * 0.16 : 0;
+      const isrCargo = calculateIsr(montoBruto);
+      const retencionIsr = regimen === 'honorarios' ? montoBruto * 0.10 : 0;
+      const retencionIva = regimen === 'honorarios' ? montoBruto * 0.106667 : 0;
+      const ingresoNeto = montoBruto + ivaTrasladado - retencionIsr - retencionIva - isrCargo;
+
+      return {
+        monto_bruto: Number(montoBruto.toFixed(2)),
+        regimen,
+        iva_trasladado: Number(ivaTrasladado.toFixed(2)),
+        isr_cargo: Number(isrCargo.toFixed(2)),
+        retencion_isr: Number(retencionIsr.toFixed(2)),
+        retencion_iva: Number(retencionIva.toFixed(2)),
+        ingreso_neto: Number(ingresoNeto.toFixed(2))
+      };
+    };
 
     const validateForm = () => {
       const monto = montoInput.value.trim();
       const regimen = document.querySelector('input[name="regimen"]:checked');
-
-      if (!monto) {
-        warningEl.textContent = 'Debes capturar un monto bruto mensual.';
-        return false;
-      }
-
+      if (!monto) return 'Debes capturar el monto bruto mensual.';
       const montoNum = Number(monto);
-      if (Number.isNaN(montoNum) || montoNum < 0) {
-        warningEl.textContent = 'El monto debe ser numérico y no negativo.';
-        return false;
-      }
-
-      if (!regimen) {
-        warningEl.textContent = 'Debes seleccionar un régimen fiscal.';
-        return false;
-      }
-
-      warningEl.textContent = '';
-      return true;
+      if (Number.isNaN(montoNum) || montoNum < 0) return 'El monto debe ser numérico y no negativo.';
+      if (!/^\d+(\.\d{1,6})?$/.test(monto)) return 'Solo se permiten hasta 6 decimales según SAT.';
+      if (!regimen) return 'Selecciona un régimen fiscal.';
+      return '';
     };
 
-    const drawChart = (bruto, impuestos, neto) => {
-      const values = [bruto, impuestos, neto];
-      const labels = ['Ingreso Bruto', 'Total Impuestos/Retenciones', 'Ingreso Neto'];
-      const colors = ['#1976d2', '#ef6c00', '#2e7d32'];
-      const maxValue = Math.max(...values, 1);
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#0f1720';
-      ctx.font = 'bold 16px Arial';
-      ctx.fillText('Comparativo Fiscal', 20, 30);
-
-      const baseY = 340;
-      const barWidth = 140;
-      const gap = 90;
-      const startX = 80;
-
-      chartBars = [];
-
-      for (let i = 0; i < values.length; i += 1) {
-        const height = (values[i] / maxValue) * 240;
-        const x = startX + i * (barWidth + gap);
-        const y = baseY - height;
-
-        ctx.fillStyle = colors[i];
-        ctx.fillRect(x, y, barWidth, height);
-
-        ctx.fillStyle = '#111';
-        ctx.font = '12px Arial';
-        ctx.fillText(labels[i], x, baseY + 18);
-        ctx.fillText(money(values[i]), x, baseY + 34);
-
-        chartBars.push({ x, y, width: barWidth, height, key: labels[i] });
-      }
-
-      ctx.fillStyle = '#111';
-      ctx.font = 'bold 13px Arial';
-      ctx.fillText('Leyenda:', 640, 70);
-      for (let i = 0; i < labels.length; i += 1) {
-        ctx.fillStyle = colors[i];
-        ctx.fillRect(640, 86 + i * 24, 16, 16);
-        ctx.fillStyle = '#111';
-        ctx.font = '12px Arial';
-        ctx.fillText(labels[i], 662, 99 + i * 24);
-      }
-    };
-
-    const drawTooltip = (x, y) => {
-      const width = 230;
-      const height = 72;
-      const tx = Math.min(x + 14, canvas.width - width - 8);
-      const ty = Math.max(y - height - 10, 42);
-
-      ctx.fillStyle = 'rgba(15, 23, 32, 0.9)';
-      ctx.fillRect(tx, ty, width, height);
-      ctx.strokeStyle = '#fff';
-      ctx.strokeRect(tx, ty, width, height);
-
-      ctx.fillStyle = '#fff';
-      ctx.font = 'bold 12px Arial';
-      ctx.fillText('Desglose de impuestos', tx + 10, ty + 18);
-      ctx.font = '12px Arial';
-      ctx.fillText(`IVA: ${money(taxBreakdown.iva)}`, tx + 10, ty + 38);
-      ctx.fillText(`ISR: ${money(taxBreakdown.isr)}`, tx + 10, ty + 56);
-    };
-
-    canvas.addEventListener('mousemove', (event) => {
-      const rect = canvas.getBoundingClientRect();
-      const mx = (event.clientX - rect.left) * (canvas.width / rect.width);
-      const my = (event.clientY - rect.top) * (canvas.height / rect.height);
-
-      if (!chartBars.length) return;
-
-      const currentBars = [...chartBars];
-      const bruto = Number(resultEl.dataset.bruto || 0);
-      const impuestos = Number(resultEl.dataset.impuestos || 0);
-      const neto = Number(resultEl.dataset.neto || 0);
-      drawChart(bruto, impuestos, neto);
-
-      const taxesBar = currentBars.find((bar) => bar.key === 'Total Impuestos/Retenciones');
-      const intersectsTaxes = taxesBar
-        && mx >= taxesBar.x
-        && mx <= taxesBar.x + taxesBar.width
-        && my >= taxesBar.y
-        && my <= taxesBar.y + taxesBar.height;
-
-      if (intersectsTaxes) {
-        drawTooltip(mx, my);
-      }
-    });
-
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-
-      if (!validateForm()) {
+    const updateServerStatus = async () => {
+      const endpoint = endpointInput.value || 'calcular.php';
+      if (location.protocol === 'file:') {
+        serverStatus.textContent = 'Servidor: archivo local (usa php -S para backend)';
+        serverStatus.className = 'status bad';
         return;
       }
 
-      const formData = new FormData(form);
       try {
-        const response = await fetch('calcular.php', {
-          method: 'POST',
-          body: formData
-        });
-
+        const response = await fetch(endpoint, { method: 'GET' });
         const data = await response.json();
-
-        if (!response.ok || data.error) {
-          warningEl.textContent = data.error || 'Error al calcular impuestos.';
-          return;
+        if (response.ok && data.status === 'ok') {
+          serverStatus.textContent = 'Servidor: conectado';
+          serverStatus.className = 'status ok';
+        } else {
+          serverStatus.textContent = 'Servidor: respuesta inesperada';
+          serverStatus.className = 'status bad';
         }
-
-        const totalImpuestos = data.iva_trasladado + data.retencion_isr + data.retencion_iva + data.isr_cargo;
-
-        taxBreakdown = {
-          iva: data.iva_trasladado - data.retencion_iva,
-          isr: data.retencion_isr + data.isr_cargo
-        };
-
-        resultEl.innerHTML = `
-          <strong>Resultados:</strong><br>
-          Monto bruto: ${money(data.monto_bruto)}<br>
-          IVA trasladado: ${money(data.iva_trasladado)}<br>
-          Retención ISR: ${money(data.retencion_isr)}<br>
-          Retención IVA: ${money(data.retencion_iva)}<br>
-          ISR a cargo: ${money(data.isr_cargo)}<br>
-          <strong>Ingreso neto: ${money(data.ingreso_neto)}</strong>
-        `;
-
-        resultEl.dataset.bruto = String(data.monto_bruto);
-        resultEl.dataset.impuestos = String(totalImpuestos);
-        resultEl.dataset.neto = String(data.ingreso_neto);
-
-        drawChart(data.monto_bruto, totalImpuestos, data.ingreso_neto);
       } catch (error) {
-        warningEl.textContent = 'No fue posible conectar con el servidor.';
+        serverStatus.textContent = 'Servidor: no disponible (fallback local activo)';
+        serverStatus.className = 'status bad';
+      }
+    };
+
+    const drawChart = (bruto, impuestos, neto) => {
+      const labels = ['Ingreso Bruto', 'Total Impuestos/Retenciones', 'Ingreso Neto'];
+      const values = [bruto, impuestos, neto];
+      const colors = ['#2563eb', '#ef6c00', '#16a34a'];
+      const max = Math.max(...values, 1);
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText('Comparativo fiscal mensual', 20, 28);
+
+      const baseY = 310;
+      const width = 150;
+      const gap = 65;
+      const start = 70;
+      bars = [];
+
+      values.forEach((v, i) => {
+        const h = (v / max) * 200;
+        const x = start + (i * (width + gap));
+        const y = baseY - h;
+
+        ctx.fillStyle = colors[i];
+        ctx.fillRect(x, y, width, h);
+
+        ctx.fillStyle = '#111827';
+        ctx.font = '12px sans-serif';
+        ctx.fillText(labels[i], x, baseY + 18);
+        ctx.fillText(currency(v), x, baseY + 34);
+
+        bars.push({ x, y, w: width, h, key: labels[i] });
+      });
+
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('Leyenda', 610, 76);
+      labels.forEach((label, i) => {
+        ctx.fillStyle = colors[i];
+        ctx.fillRect(610, 88 + (i * 24), 14, 14);
+        ctx.fillStyle = '#111827';
+        ctx.font = '12px sans-serif';
+        ctx.fillText(label, 632, 100 + (i * 24));
+      });
+    };
+
+    const drawTooltip = (x, y) => {
+      const width = 220;
+      const height = 70;
+      const tx = Math.min(x + 10, canvas.width - width - 8);
+      const ty = Math.max(y - height - 10, 36);
+
+      ctx.fillStyle = 'rgba(15, 23, 42, .92)';
+      ctx.fillRect(tx, ty, width, height);
+      ctx.strokeStyle = '#fff';
+      ctx.strokeRect(tx, ty, width, height);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('Desglose de impuestos', tx + 10, ty + 16);
+      ctx.font = '12px sans-serif';
+      ctx.fillText(`IVA: ${currency(breakdown.iva)}`, tx + 10, ty + 38);
+      ctx.fillText(`ISR: ${currency(breakdown.isr)}`, tx + 10, ty + 56);
+    };
+
+    const renderKPIs = (data) => {
+      const totalImp = data.iva_trasladado + data.retencion_isr + data.retencion_iva + data.isr_cargo;
+      const anualNeto = data.ingreso_neto * 12;
+      const tasa = data.monto_bruto > 0 ? (totalImp / data.monto_bruto) * 100 : 0;
+      const rows = [
+        ['Monto Bruto', currency(data.monto_bruto)],
+        ['IVA Trasladado', currency(data.iva_trasladado)],
+        ['ISR a Cargo', currency(data.isr_cargo)],
+        ['Retención ISR', currency(data.retencion_isr)],
+        ['Retención IVA', currency(data.retencion_iva)],
+        ['Ingreso Neto', currency(data.ingreso_neto)],
+        ['Neto Anual Proyectado', currency(anualNeto)],
+        ['Carga fiscal estimada', `${tasa.toFixed(2)}%`]
+      ];
+
+      kpiGrid.innerHTML = rows.map(([k, v]) => `<div class="kpi"><small>${k}</small><strong>${v}</strong></div>`).join('');
+      drawChart(data.monto_bruto, totalImp, data.ingreso_neto);
+      breakdown = {
+        iva: data.iva_trasladado - data.retencion_iva,
+        isr: data.retencion_isr + data.isr_cargo
+      };
+      resultPanel.style.display = 'block';
+    };
+
+    const saveHistory = (data) => {
+      const history = JSON.parse(localStorage.getItem('fiscal_history') || '[]');
+      history.unshift({
+        fecha: new Date().toLocaleString('es-MX'),
+        regimen: data.regimen,
+        bruto: data.monto_bruto,
+        neto: data.ingreso_neto
+      });
+      localStorage.setItem('fiscal_history', JSON.stringify(history.slice(0, 15)));
+      renderHistory();
+    };
+
+    const renderHistory = () => {
+      const history = JSON.parse(localStorage.getItem('fiscal_history') || '[]');
+      if (!history.length) {
+        historyBody.innerHTML = '<tr><td colspan="4">Sin registros aún.</td></tr>';
+        return;
+      }
+      historyBody.innerHTML = history.map((item) => `
+        <tr>
+          <td>${item.fecha}</td>
+          <td>${item.regimen}</td>
+          <td>${currency(item.bruto)}</td>
+          <td>${currency(item.neto)}</td>
+        </tr>
+      `).join('');
+    };
+
+    const calculate = async () => {
+      const error = validateForm();
+      warningEl.textContent = error;
+      if (error) return;
+
+      const montoBruto = Number(montoInput.value.trim());
+      const regimen = document.querySelector('input[name="regimen"]:checked').value;
+      const endpoint = endpointInput.value || 'calcular.php';
+
+      let result;
+      try {
+        const formData = new FormData();
+        formData.append('montoBruto', String(montoBruto));
+        formData.append('regimen', regimen);
+        const response = await fetch(endpoint, { method: 'POST', body: formData });
+        const data = await response.json();
+        if (!response.ok || data.error) {
+          throw new Error(data.error || 'Error backend');
+        }
+        warningEl.textContent = '';
+        result = data;
+      } catch (errorBackend) {
+        result = localEngine(montoBruto, regimen);
+        warningEl.textContent = 'No se pudo conectar al backend; se usó motor local de respaldo.';
+      }
+
+      currentResult = result;
+      renderKPIs(result);
+      saveHistory(result);
+    };
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      calculate();
+    });
+
+    montoInput.addEventListener('input', (event) => {
+      event.target.value = sanitizeInput(event.target.value);
+    });
+
+    canvas.addEventListener('mousemove', (event) => {
+      if (!currentResult || !bars.length) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = (event.clientX - rect.left) * (canvas.width / rect.width);
+      const y = (event.clientY - rect.top) * (canvas.height / rect.height);
+
+      const totalImp = currentResult.iva_trasladado + currentResult.retencion_isr + currentResult.retencion_iva + currentResult.isr_cargo;
+      drawChart(currentResult.monto_bruto, totalImp, currentResult.ingreso_neto);
+
+      const taxBar = bars.find((b) => b.key === 'Total Impuestos/Retenciones');
+      if (!taxBar) return;
+
+      const isHover = x >= taxBar.x && x <= taxBar.x + taxBar.w && y >= taxBar.y && y <= taxBar.y + taxBar.h;
+      if (isHover) drawTooltip(x, y);
+    });
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      localStorage.setItem('fiscal_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    document.getElementById('exampleBtn').addEventListener('click', () => {
+      montoInput.value = '25000.00';
+      const honorarios = document.querySelector('input[name="regimen"][value="honorarios"]');
+      honorarios.checked = true;
+      warningEl.textContent = 'Ejemplo cargado. Presiona calcular.';
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      form.reset();
+      warningEl.textContent = '';
+      resultPanel.style.display = 'none';
+      currentResult = null;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      if (!currentResult) {
+        warningEl.textContent = 'Primero realiza un cálculo.';
+        return;
+      }
+      const text = `Resumen fiscal:\nBruto: ${currency(currentResult.monto_bruto)}\nNeto: ${currency(currentResult.ingreso_neto)}\nRegimen: ${currentResult.regimen}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        warningEl.textContent = 'Resumen copiado al portapapeles.';
+      } catch {
+        warningEl.textContent = 'No se pudo copiar automáticamente.';
       }
     });
 
-    drawChart(0, 0, 0);
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const history = localStorage.getItem('fiscal_history') || '[]';
+      const blob = new Blob([history], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'historial-fiscal.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+      localStorage.removeItem('fiscal_history');
+      renderHistory();
+    });
+
+    if (localStorage.getItem('fiscal_theme') === 'dark') {
+      document.body.classList.add('dark');
+    }
+
+    renderHistory();
+    updateServerStatus();
   </script>
 </body>
 </html>

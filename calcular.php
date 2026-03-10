@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 header('Content-Type: application/json; charset=utf-8');
 
+if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    echo json_encode(['status' => 'ok', 'service' => 'fiscal-backend']);
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     echo json_encode(['error' => 'Método no permitido']);
@@ -13,12 +18,18 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $montoRaw = $_POST['montoBruto'] ?? '';
 $regimenRaw = $_POST['regimen'] ?? '';
 
-$montoSanitized = filter_var($montoRaw, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
+$montoSanitized = filter_var((string)$montoRaw, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
 $regimen = htmlspecialchars(trim((string)$regimenRaw), ENT_QUOTES, 'UTF-8');
 
 if ($montoSanitized === '' || !is_numeric($montoSanitized)) {
     http_response_code(422);
     echo json_encode(['error' => 'Monto inválido']);
+    exit;
+}
+
+if (!preg_match('/^\d+(\.\d{1,6})?$/', $montoSanitized)) {
+    http_response_code(422);
+    echo json_encode(['error' => 'Solo se permiten hasta 6 decimales en el monto']);
     exit;
 }
 
